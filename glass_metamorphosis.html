@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glass Metamorphosis - Futuristic Shoes</title>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    /* CSS Variables for Premium Glassmorphism Theme */
+    :root {
+      --primary-bg: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-bg-strong: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+      --glass-shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.5);
+      --neon-purple: #9d4edd;
+      --neon-blue: #4cc9f0;
+      --neon-cyan: #00f5ff;
+      --neon-pink: #ff0080;
+      --text-color: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.8);
+      --accent-gradient: linear-gradient(135deg, var(--neon-purple) 0%, var(--neon-blue) 50%, var(--neon-cyan) 100%);
+      --accent-gradient-reverse: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-blue) 50%, var(--neon-purple) 100%);
+      --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --transition-fast: all 0.2s ease;
+    }
+
+    /* Global Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', 'Roboto', sans-serif;
+      background: var(--primary-bg);
+      color: var(--text-color);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    /* Background Glow Effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(157, 78, 221, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(76, 201, 240, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(0, 245, 255, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      backdrop-filter: blur(20px);
+      background: var(--glass-bg);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      padding: 1.5rem 3rem;
+      transition: var(--transition);
+    }
+
+    .navbar.scrolled {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1rem 3rem;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(157, 78, 221, 0.5);
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 3rem;
+    }
+
+    .nav-links a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: var(--transition-fast);
+      position: relative;
+      padding: 0.5rem 0;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-gradient);
+      transition: width 0.3s ease;
+      border-radius: 1px;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .nav-links a:hover {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 15px rgba(0, 245, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 0 3rem;
+    }
+
+    .hero-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 50px rgba(157, 78, 221, 0.4);
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      margin-bottom: 2.5rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 500px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1.2rem 2.5rem;
+      background: var(--accent-gradient);
+      color: var(--text-color);
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      transition: var(--transition);
+      box-shadow: 0 8px 25px rgba(157, 78, 221, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(157, 78, 221, 0.6);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1.2rem 2.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-color);
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: var(--transition);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .btn-secondary:hover {
+      background: var(--glass-bg-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    .hero-visual {
+      position: relative;
+      height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shoe-3d-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 500px;
+      max-height: 500px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      transition: var(--transition);
+      z-index: 2;
+    }
+
+    .shoe-3d-container:hover {
+      transform: scale(1.02);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    #shoe-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #shoe-canvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-glow {
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.1) 0%, rgba(76, 201, 240, 0.05) 50%, transparent 70%);
+      pointer-events: none;
+      animation: glowPulse 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      0% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0.6;
+        transform: scale(1.1);
+      }
+    }
+
+    .floating-shoes {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floating-shoe {
+      position: absolute;
+      opacity: 0.1;
+      filter: blur(1px);
+      animation: floatShoe 20s infinite linear;
+      font-size: 2rem;
+    }
+
+    .floating-shoe:nth-child(1) {
+      top: 15%;
+      right: 10%;
+      animation-delay: 0s;
+      transform: scale(0.8) rotate(15deg);
+    }
+
+    .floating-shoe:nth-child(2) {
+      bottom: 25%;
+      right: 20%;
+      animation-delay: -7s;
+      transform: scale(1.2) rotate(-10deg);
+    }
+
+    .floating-shoe:nth-child(3) {
+      top: 40%;
+      left: 15%;
+      animation-delay: -14s;
+      transform: scale(0.6) rotate(25deg);
+    }
+
+    @keyframes floatShoe {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0.05;
+      }
+      25% {
+        opacity: 0.1;
+      }
+      50% {
+        transform: translateY(-30px) translateX(20px) rotate(180deg) scale(0.8);
+        opacity: 0.08;
+      }
+      75% {
+        opacity: 0.12;
+      }
+      100% {
+        transform: translateY(0) translateX(0) rotate(360deg) scale(0.8);
+        opacity: 0.05;
+      }
+    }
+
+    /* Features Section */
+    .features {
+      padding: 6rem 3rem;
+      background: linear-gradient(180deg, rgba(26, 26, 46, 0.5) 0%, rgba(22, 33, 62, 0.5) 100%);
+    }
+
+    .features-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 4rem;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      text-align: center;
+      transition: var(--transition);
+      box-shadow: var(--glass-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: var(--glass-shadow-hover);
+      background: var(--glass-bg-strong);
+    }
+
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.5rem;
+      background: var(--accent-gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 10px 30px rgba(157, 78, 221, 0.3);
+    }
+
+    .feature-card h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card p {
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Collection Section */
+    .collection {
+      padding: 6rem 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .collection h2 {
+      text-align: center;
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 4rem;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .shoe-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: var(--glass-shadow);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .shoe-card:hover {
+      transform: translateY(-15px) rotateX(10deg) rotateY(-5deg) scale(1.05);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    .shoe-image {
+      width: 100%;
+      height: 280px;
+      background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shoe-image::before {
+      content: '👟';
+      font-size: 5rem;
+      opacity: 0.7;
+      transition: var(--transition);
+    }
+
+    .shoe-card:hover .shoe-image::before {
+      transform: scale(1.1);
+      opacity: 0.9;
+    }
+
+    .shoe-info {
+      padding: 2rem;
+    }
+
+    .shoe-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .shoe-price {
+      font-size: 1.2rem;
+      color: var(--neon-cyan);
+      font-weight: 800;
+    }
+
+    .shoe-card::after {
+      content: '';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      background: var(--accent-gradient);
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0);
+      transition: var(--transition);
+    }
+
+    .shoe-card:hover::after {
+      opacity: 0.8;
+      transform: scale(1);
+    }
+
+    /* Contact Section */
+    .contact {
+      padding: 6rem 3rem;
+      background: linear-gradient(180deg, rgba(22, 33, 62, 0.5) 0%, rgba(26, 26, 46, 0.5) 100%);
+    }
+
+    .contact-container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .contact h2 {
+      text-align: center;
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 4rem;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .contact-form {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 3rem;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .form-group {
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 1.5rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 15px;
+      color: var(--text-color);
+      font-size: 1rem;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 140px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1.5rem;
+      background: var(--accent-gradient);
+      color: var(--text-color);
+      border: none;
+      border-radius: 15px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 10px 30px rgba(157, 78, 221, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(157, 78, 221, 0.6);
+    }
+
+    /* Particles Background */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .particle {
+      position: absolute;
+      background: var(--neon-cyan);
+      border-radius: 50%;
+      opacity: 0.05;
+      animation: particleFloat 20s infinite linear;
+    }
+
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(100vh) translateX(0) scale(0.5);
+      }
+      100% {
+        transform: translateY(-100px) translateX(100px) scale(0.5);
+      }
+    }
+
+    /* Scroll Animations */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide-in-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .slide-in-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .slide-in-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .slide-in-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .hero-container {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        text-align: center;
+      }
+
+      .hero-visual {
+        order: -1;
+        height: 400px;
+      }
+
+      .shoe-3d-container {
+        max-width: 350px;
+        max-height: 350px;
+      }
+
+      .floating-shoe {
+        font-size: 1.5rem;
+      }
+
+      .features-grid,
+      .collection-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 1rem 1.5rem;
+      }
+
+      .nav-links {
+        gap: 2rem;
+      }
+
+      .hero {
+        padding: 0 1.5rem;
+      }
+
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero-buttons {
+        justify-content: center;
+      }
+
+      .features,
+      .collection,
+      .contact {
+        padding: 4rem 1.5rem;
+      }
+
+      .features h2,
+      .collection h2,
+      .contact h2 {
+        font-size: 2.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .navbar {
+        padding: 1rem;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+      }
+
+      .nav-links {
+        gap: 1.5rem;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+      }
+
+      .features-grid,
+      .collection-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-form {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Particles Background -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="logo">Glass Metamorphosis</div>
+      <ul class="nav-links">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#collection">Collection</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="hero-container">
+      <div class="hero-visual slide-in-left">
+        <div class="shoe-3d-container">
+          <canvas id="shoe-canvas"></canvas>
+          <div class="canvas-glow"></div>
+        </div>
+        <div class="floating-shoes">
+          <div class="floating-shoe">👟</div>
+          <div class="floating-shoe">🥾</div>
+          <div class="floating-shoe">👢</div>
+        </div>
+      </div>
+      <div class="hero-content fade-in">
+        <h1>Redefine Your Steps</h1>
+        <p>Experience the future of footwear with our revolutionary glassmorphism design. Where innovation meets elegance in every step.</p>
+        <div class="hero-buttons">
+          <a href="#collection" class="btn-primary">
+            <span>Explore Collection</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#features" class="btn-secondary">
+            <span>Learn More</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <div class="features-container">
+      <h2 class="fade-in">Why Choose Us</h2>
+      <div class="features-grid">
+        <div class="feature-card fade-in">
+          <div class="feature-icon">⚡</div>
+          <h3>Lightning Comfort</h3>
+          <p>Advanced cushioning technology provides unparalleled comfort for all-day wear, adapting to your foot's natural movement.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🔮</div>
+          <h3>Future Design</h3>
+          <p>Cutting-edge glassmorphism aesthetics combined with ergonomic design create shoes that are as beautiful as they are functional.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🌟</div>
+          <h3>Premium Quality</h3>
+          <p>Handcrafted with the finest materials, each pair undergoes rigorous testing to ensure durability and style that lasts.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🚀</div>
+          <h3>Innovative Tech</h3>
+          <p>Integrated smart features and sustainable materials make our shoes not just footwear, but a statement of tomorrow's technology.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collection Section -->
+  <section class="collection" id="collection">
+    <h2 class="fade-in">Featured Collection</h2>
+    <div class="collection-grid">
+      <div class="shoe-card fade-in">
+        <div class="shoe-image"></div>
+        <div class="shoe-info">
+          <div class="shoe-name">Neon Runner Pro</div>
+          <div class="shoe-price">$189.99</div>
+        </div>
+      </div>
+      <div class="shoe-card fade-in">
+        <div class="shoe-image"></div>
+        <div class="shoe-info">
+          <div class="shoe-name">Glass Sole Elite</div>
+          <div class="shoe-price">$219.99</div>
+        </div>
+      </div>
+      <div class="shoe-card fade-in">
+        <div class="shoe-image"></div>
+        <div class="shoe-info">
+          <div class="shoe-name">Cyber Boot X</div>
+          <div class="shoe-price">$249.99</div>
+        </div>
+      </div>
+      <div class="shoe-card fade-in">
+        <div class="shoe-image"></div>
+        <div class="shoe-info">
+          <div class="shoe-name">Hologram Sneaker</div>
+          <div class="shoe-price">$199.99</div>
+        </div>
+      </div>
+      <div class="shoe-card fade-in">
+        <div class="shoe-image"></div>
+        <div class="shoe-info">
+          <div class="shoe-name">Prism Heel Luxe</div>
+          <div class="shoe-price">$279.99</div>
+        </div>
+      </div>
+      <div class="shoe-card fade-in">
+        <div class="shoe-card fade-in">
+        <div class="shoe-image"></div>
+        <div class="shoe-info">
+          <div class="shoe-name">Void Walker Ultra</div>
+          <div class="shoe-price">$229.99</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact" id="contact">
+    <div class="contact-container">
+      <h2 class="fade-in">Get In Touch</h2>
+      <form class="contact-form fade-in" id="contactForm">
+        <div class="form-group">
+          <input type="text" id="name" name="name" placeholder="Your Name" required>
+        </div>
+        <div class="form-group">
+          <input type="email" id="email" name="email" placeholder="Your Email" required>
+        </div>
+        <div class="form-group">
+          <textarea id="message" name="message" placeholder="Tell us about your style preferences..." required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    // JavaScript for Premium Interactions
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Smooth scrolling for navigation links
+    document.querySelectorAll('.nav-links a').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href');
+        const targetSection = document.querySelector(targetId);
+        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Active navigation link on scroll
+    window.addEventListener('scroll', function() {
+      const sections = document.querySelectorAll('section');
+      const navLinks = document.querySelectorAll('.nav-links a');
+
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= sectionTop) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // Particles animation
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 20 + 's';
+        particle.style.width = particle.style.height = Math.random() * 6 + 3 + 'px';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    createParticles();
+
+    // Scroll animations
+    function handleScrollAnimations() {
+      const elements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right');
+      elements.forEach(element => {
+        const elementTop = element.getBoundingClientRect().top;
+        const elementVisible = 150;
+        if (elementTop < window.innerHeight - elementVisible) {
+          element.classList.add('visible');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', handleScrollAnimations);
+    handleScrollAnimations(); // Initial check
+
+    // Mouse parallax effect for floating elements
+    document.addEventListener('mousemove', function(e) {
+      const floatingElements = document.querySelectorAll('.floating-shoe');
+      const mouseX = e.clientX / window.innerWidth;
+      const mouseY = e.clientY / window.innerHeight;
+
+      floatingElements.forEach((element, index) => {
+        const speed = (index + 1) * 0.5;
+        const x = (mouseX - 0.5) * speed;
+        const y = (mouseY - 0.5) * speed;
+        element.style.transform += ` translate(${x}px, ${y}px)`;
+      });
+    });
+
+    // Form submission with animation
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const submitBtn = this.querySelector('.submit-btn');
+      const originalText = submitBtn.textContent;
+
+      submitBtn.textContent = 'Sending...';
+      submitBtn.disabled = true;
+
+      setTimeout(() => {
+        submitBtn.textContent = 'Message Sent!';
+        this.reset();
+
+        setTimeout(() => {
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+        }, 2000);
+      }, 1500);
+    });
+
+    // Add subtle hover glow to cards
+    document.querySelectorAll('.shoe-card, .feature-card').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.boxShadow = '0 20px 60px rgba(157, 78, 221, 0.3), 0 0 30px rgba(76, 201, 240, 0.2)';
+      });
+
+      card.addEventListener('mouseleave', function() {
+        this.style.boxShadow = '';
+      });
+    });
+
+    // ===== THREE.JS 3D SHOE INITIALIZATION =====
+    class Shoe3DViewer {
+      constructor(canvasId) {
+        this.canvasId = canvasId;
+        this.scene = null;
+        this.camera = null;
+        this.renderer = null;
+        this.controls = null;
+        this.shoeModel = null;
+        this.isAutoRotating = true;
+        this.autoRotateSpeed = 0.005;
+        this.animationId = null;
+        this.isHovered = false;
+
+        this.init();
+        this.loadModel();
+        this.setupEventListeners();
+        this.animate();
+      }
+
+      init() {
+        // Scene setup
+        this.scene = new THREE.Scene();
+        this.scene.background = null; // Transparent background
+
+        // Camera setup
+        this.camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+        this.camera.position.set(0, 0, 5);
+
+        // Renderer setup
+        const canvas = document.getElementById(this.canvasId);
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          antialias: true,
+          alpha: true
+        });
+        this.renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        this.renderer.setPixelRatio(window.devicePixelRatio);
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Controls setup
+        this.controls = new THREE.OrbitControls(this.camera, canvas);
+        this.controls.enableDamping = true;
+        this.controls.dampingFactor = 0.05;
+        this.controls.enableZoom = true;
+        this.controls.enablePan = false;
+        this.controls.minDistance = 3;
+        this.controls.maxDistance = 8;
+        this.controls.autoRotate = true;
+        this.controls.autoRotateSpeed = this.autoRotateSpeed;
+
+        // Lighting setup
+        this.setupLighting();
+
+        // Handle resize
+        window.addEventListener('resize', () => this.onWindowResize());
+      }
+
+      setupLighting() {
+        // Ambient light
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        this.scene.add(ambientLight);
+
+        // Directional light (main light)
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(5, 5, 5);
+        directionalLight.castShadow = true;
+        directionalLight.shadow.mapSize.width = 2048;
+        directionalLight.shadow.mapSize.height = 2048;
+        this.scene.add(directionalLight);
+
+        // Point light for accent
+        const pointLight = new THREE.PointLight(0x9d4edd, 0.5, 100);
+        pointLight.position.set(-5, 3, 3);
+        this.scene.add(pointLight);
+
+        // Soft glow light
+        const glowLight = new THREE.PointLight(0x4cc9f0, 0.3, 50);
+        glowLight.position.set(3, -3, 3);
+        this.scene.add(glowLight);
+      }
+
+      loadModel() {
+        // Create custom shoe placeholder (always used for now)
+        this.createPlaceholderShoe();
+
+        // Optional: Uncomment below to load external GLB model
+        /*
+        const loader = new THREE.GLTFLoader();
+        const modelUrl = 'YOUR_SHOE_MODEL_URL.glb';
+
+        loader.load(
+          modelUrl,
+          (gltf) => {
+            // Remove placeholder
+            if (this.shoeModel) {
+              this.scene.remove(this.shoeModel);
+            }
+
+            this.shoeModel = gltf.scene;
+
+            // Scale and position the model
+            this.shoeModel.scale.set(2, 2, 2);
+            this.shoeModel.position.set(0, -1, 0);
+
+            // Enable shadows
+            this.shoeModel.traverse((child) => {
+              if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+              }
+            });
+
+            this.scene.add(this.shoeModel);
+          },
+          (progress) => {
+            console.log('Loading progress:', (progress.loaded / progress.total * 100) + '%');
+          },
+          (error) => {
+            console.warn('Failed to load 3D model, using placeholder:', error);
+            // Keep the placeholder shoe
+          }
+        );
+        */
+      }
+
+      createPlaceholderShoe() {
+        // Create a realistic shoe-like geometry
+        const shoeGroup = new THREE.Group();
+
+        // Main shoe upper (vamp)
+        const upperGeometry = new THREE.BoxGeometry(2.2, 0.8, 3.5);
+        const upperMaterial = new THREE.MeshPhongMaterial({
+          color: 0x1a1a1a,
+          shininess: 100,
+          specular: 0x333333
+        });
+        const upper = new THREE.Mesh(upperGeometry, upperMaterial);
+        upper.position.set(0, 0.1, 0);
+        upper.castShadow = true;
+        upper.receiveShadow = true;
+        shoeGroup.add(upper);
+
+        // Shoe tongue
+        const tongueGeometry = new THREE.BoxGeometry(0.8, 0.6, 0.3);
+        const tongueMaterial = new THREE.MeshPhongMaterial({
+          color: 0x2a2a2a,
+          shininess: 80
+        });
+        const tongue = new THREE.Mesh(tongueGeometry, tongueMaterial);
+        tongue.position.set(0, 0.3, 1.2);
+        shoeGroup.add(tongue);
+
+        // Shoe sole (outsole)
+        const soleGeometry = new THREE.BoxGeometry(2.0, 0.4, 3.0);
+        const soleMaterial = new THREE.MeshPhongMaterial({
+          color: 0x4a4a4a,
+          shininess: 30,
+          specular: 0x111111
+        });
+        const sole = new THREE.Mesh(soleGeometry, soleMaterial);
+        sole.position.set(0, -0.6, 0);
+        sole.castShadow = true;
+        sole.receiveShadow = true;
+        shoeGroup.add(sole);
+
+        // Heel
+        const heelGeometry = new THREE.BoxGeometry(1.2, 0.8, 1.0);
+        const heelMaterial = new THREE.MeshPhongMaterial({
+          color: 0x333333,
+          shininess: 50
+        });
+        const heel = new THREE.Mesh(heelGeometry, heelMaterial);
+        heel.position.set(0, -0.4, -1.5);
+        heel.castShadow = true;
+        heel.receiveShadow = true;
+        shoeGroup.add(heel);
+
+        // Laces (simple representation)
+        const laceGeometry = new THREE.CylinderGeometry(0.02, 0.02, 1.5, 8);
+        const laceMaterial = new THREE.MeshPhongMaterial({
+          color: 0xffffff
+        });
+        const lace1 = new THREE.Mesh(laceGeometry, laceMaterial);
+        lace1.position.set(-0.3, 0.5, 1.0);
+        lace1.rotation.z = Math.PI / 6;
+        shoeGroup.add(lace1);
+
+        const lace2 = new THREE.Mesh(laceGeometry, laceMaterial);
+        lace2.position.set(0.3, 0.5, 1.0);
+        lace2.rotation.z = -Math.PI / 6;
+        shoeGroup.add(lace2);
+
+        // Eyelets (lace holes)
+        for (let i = 0; i < 4; i++) {
+          const eyeletGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.1, 8);
+          const eyeletMaterial = new THREE.MeshPhongMaterial({
+            color: 0x666666,
+            metalness: 0.8,
+            roughness: 0.2
+          });
+          const eyelet = new THREE.Mesh(eyeletGeometry, eyeletMaterial);
+          eyelet.position.set(i % 2 === 0 ? -0.4 : 0.4, 0.4 + (i * 0.1), 1.3);
+          eyelet.rotation.x = Math.PI / 2;
+          shoeGroup.add(eyelet);
+        }
+
+        this.shoeModel = shoeGroup;
+        this.scene.add(this.shoeModel);
+      }
+
+      setupEventListeners() {
+        const canvas = document.getElementById(this.canvasId);
+
+        // Mouse enter/leave for hover effects
+        canvas.addEventListener('mouseenter', () => {
+          this.isHovered = true;
+          this.controls.autoRotate = false;
+          // Slight zoom effect
+          this.camera.position.lerp(new THREE.Vector3(0, 0, 4), 0.1);
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+          this.isHovered = false;
+          this.controls.autoRotate = true;
+        });
+
+        // Touch events for mobile
+        canvas.addEventListener('touchstart', () => {
+          this.controls.autoRotate = false;
+        });
+
+        canvas.addEventListener('touchend', () => {
+          setTimeout(() => {
+            if (!this.isHovered) {
+              this.controls.autoRotate = true;
+            }
+          }, 3000); // Resume auto-rotation after 3 seconds of inactivity
+        });
+      }
+
+      animate() {
+        this.animationId = requestAnimationFrame(() => this.animate());
+
+        // Update controls
+        this.controls.update();
+
+        // Subtle floating animation
+        if (this.shoeModel) {
+          this.shoeModel.position.y = -0.5 + Math.sin(Date.now() * 0.001) * 0.1;
+          this.shoeModel.rotation.z = Math.sin(Date.now() * 0.0005) * 0.05;
+        }
+
+        // Render
+        this.renderer.render(this.scene, this.camera);
+      }
+
+      onWindowResize() {
+        const canvas = document.getElementById(this.canvasId);
+        this.camera.aspect = canvas.clientWidth / canvas.clientHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      }
+
+      dispose() {
+        if (this.animationId) {
+          cancelAnimationFrame(this.animationId);
+        }
+        if (this.renderer) {
+          this.renderer.dispose();
+        }
+        if (this.controls) {
+          this.controls.dispose();
+        }
+      }
+    }
+
+    // Initialize 3D shoe viewer when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      if (document.getElementById('shoe-canvas')) {
+        new Shoe3DViewer('shoe-canvas');
+      }
+    });
+  </script>
+</body>
+</html>
